@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #fff; --fg: #1b1b1b; --muted: #6b6b6b; --line: #e3e3e3; --accent: #c62828; --ok: #2e7d32; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1f1f1f; --fg: #eee; --muted: #9a9a9a; --line: #353535; --accent: #ef5350; --ok: #66bb6a; } }
+  body { margin: 0; width: 320px; font: 13px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 14px; margin: 0; }
+  section { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .track { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .status { margin-top: 4px; }
+  .status.muting { color: var(--accent); }
+  .status.clean { color: var(--ok); }
+  ul { margin: 6px 0 0; padding: 0; list-style: none; max-height: 120px; overflow: auto; }
+  li { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; padding: 1px 0; }
+  li button { all: unset; cursor: pointer; color: var(--muted); }
+  li button:hover { color: var(--fg); }
+  label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+  select, input[type=number] { font: inherit; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+  input[type=number] { width: 56px; }
+  .offset { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .offset span { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+  button.small { font: inherit; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--fg); cursor: pointer; }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  [hidden] { display: none !important; }
+  .cutinfo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
+  .cutinfo button { white-space: nowrap; flex: none; }
+  .sources { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>YTM без мата</h1>
+    <label><input type="checkbox" id="enabled"> вкл.</label>
+  </header>
+
+  <section id="now">
+    <div class="track" id="track">YouTube Music не открыт</div>
+    <div class="sub" id="source"></div>
+    <div class="status" id="status"></div>
+    <ul id="hits"></ul>
+    <div class="offset" id="offsetBox" hidden>
+      <span class="sub">сдвиг текста</span>
+      <button class="small" data-shift="-0.25">−</button>
+      <span id="offset">0.00 с</span>
+      <button class="small" data-shift="0.25">+</button>
+      <button class="small" id="refind" title="забыть кэш и поискать текст заново">↻</button>
+    </div>
+    <div class="hint" id="offsetHint" hidden>«−» — если мат звучит раньше выреза, «+» — если позже.</div>
+  </section>
+
+  <section>
+    <label class="row">Вместо мата
+      <select id="effect">
+        <option value="cut">вырезать голос</option>
+        <option value="silence">тишина</option>
+      </select>
+    </label>
+    <div class="cutinfo"><span class="sub" id="cutInfo"></span><button class="small" id="preview" title="включить вырез голоса на 4 секунды прямо сейчас">▶ 4 с</button></div>
+    <label class="row">Что глушить
+      <select id="mode">
+        <option value="word">только слово</option>
+        <option value="line">всю строку</option>
+      </select>
+    </label>
+    <label class="row">Запас до / после, с
+      <span><input type="number" id="padBefore" step="0.05" min="0" max="2"> <input type="number" id="padAfter" step="0.05" min="0" max="2"></span>
+    </label>
+    <label class="row"><span>Также грубое<br><span class="sub">сука, говно, жопа, хер…</span></span>
+      <input type="checkbox" id="rude">
+    </label>
+    <label class="row"><span>Английский мат<br><span class="sub">fuck, shit, bitch…</span></span>
+      <input type="checkbox" id="english">
+    </label>
+    <label class="row">Если нет таймингов
+      <select id="unknown">
+        <option value="skip-if-mat">пропускать, если есть мат</option>
+        <option value="skip">пропускать всегда</option>
+        <option value="play">играть как есть</option>
+      </select>
+    </label>
+  </section>
+
+  <section>
+    <div>Источники текстов</div>
+    <div class="sources" id="sources"></div>
+    <div class="hint">Тайминги дают LRCLIB и NetEase. Остальные без таймингов — по ним только решается, есть ли в треке мат.</div>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>
