@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Поиск текстов по всем включённым источникам, кэш и значок на иконке расширения.
 importScripts('lib/sources.js');
 const { SOURCES } = self.YtmCleanSources;
@@ -119,7 +120,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.type === 'badge' && sender.tab) {
     chrome.action.setBadgeText({ tabId: sender.tab.id, text: msg.text || '' });
     chrome.action.setBadgeBackgroundColor({ tabId: sender.tab.id, color: BADGE[msg.state] || '#757575' });
-    chrome.action.setTitle({ tabId: sender.tab.id, title: `YTM без мата — ${msg.title || ''}` });
+    chrome.action.setTitle({ tabId: sender.tab.id, title: msg.title || '' });
   }
   if (msg.type === 'forget') {
     chrome.storage.local.get(null).then((all) => {

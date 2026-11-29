@@ -1,5 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const SOURCES = { lrclib: 'LRCLIB', netease: 'NetEase', ytm: 'YouTube Music', genius: 'Genius', lyricsovh: 'lyrics.ovh' };
+const I = self.YtmCleanI18n;
+const t = I.t;
 const DEFAULTS = {
+  lang: 'auto',
   enabled: true, effect: 'cut', mode: 'word', padBefore: 0.45, padAfter: 0.35, rude: false, english: true, unknown: 'skip-if-mat', offsets: {},
   sources: { lrclib: true, netease: true, ytm: true, genius: true, lyricsovh: true },
 };
@@ -8,23 +12,16 @@ let tabId = null;
 let current = null;
 
 const STATUS = {
-  muting: (s) => `Глушу ${s.hits.length} ${plural(s.hits.length, 'место', 'места', 'мест')}`,
-  clean: () => 'Мата в тексте нет',
-  'plain-clean': () => 'Текст без таймингов, мата в нём нет',
-  'plain-mat': () => 'В тексте мат, но таймингов нет — заглушить нельзя',
-  nolyrics: () => 'Текст не найден ни в одном источнике',
-  skipped: () => 'Трек пропущен',
-  loading: () => 'Ищу текст…',
-  error: () => 'Ошибка поиска текста',
+  muting: (s) => t('statusMuting', s.hits.length),
+  clean: () => t('statusClean'),
+  'plain-clean': () => t('statusPlainClean'),
+  'plain-mat': () => t('statusPlainMat'),
+  nolyrics: () => t('statusNolyrics'),
+  skipped: () => t('statusSkipped'),
+  loading: () => t('statusLoading'),
+  error: () => t('statusError'),
   idle: () => '',
 };
-
-function plural(n, one, few, many) {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-  return many;
-}
 
 function fmt(t) {
   const m = Math.floor(t / 60), s = Math.floor(t % 60);
@@ -45,12 +42,12 @@ async function refresh() {
   if (tabId == null) return;
   let s;
   try { s = await chrome.tabs.sendMessage(tabId, { type: 'state' }); } catch { s = null; }
-  if (!s) { $('track').textContent = 'Обновите вкладку YouTube Music'; return; }
+  if (!s) { $('track').textContent = t('reloadTab'); return; }
   current = s;
-  if (!s.track) { $('track').textContent = 'Ничего не играет'; return; }
+  if (!s.track) { $('track').textContent = t('nothingPlaying'); return; }
   $('track').textContent = `${s.track.artist} — ${s.track.title}`;
   const l = s.lyrics;
-  $('source').textContent = describeSource(l) + (l && !s.webAudio ? ' · кликните по странице для плавного звука' : '');
+  $('source').textContent = describeSource(l) + (l && !s.webAudio ? ` · ${t('clickForAudio')}` : '');
   const st = $('status');
   st.className = `status ${s.status}`;
   st.textContent = (STATUS[s.status] || STATUS.idle)(s);
@@ -59,39 +56,50 @@ async function refresh() {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.textContent = fmt(h.t);
-    b.title = 'перемотать за 3 с до этого места';
+    b.title = t('seekTitle');
     b.addEventListener('click', () => chrome.tabs.sendMessage(tabId, { type: 'seek', t: Math.max(0, h.t - 3) }));
     const w = document.createElement('span');
-    w.textContent = h.word + (h.kind === 'rude' ? ' (грубое)' : '') + (h.en ? ' · англ.' : '');
+    w.textContent = h.word + (h.kind === 'rude' ? ` (${t('rudeTag')})` : '') + (h.en ? ` · ${t('enTag')}` : '');
     li.append(w, b);
     return li;
   }));
   const synced = l && l.status === 'synced';
   $('offsetBox').hidden = !synced;
   $('offsetHint').hidden = !synced || !s.hits.length;
-  $('offset').textContent = `${s.offset > 0 ? '+' : ''}${s.offset.toFixed(2)} с`;
+  $('offset').textContent = `${s.offset > 0 ? '+' : ''}${s.offset.toFixed(2)} ${t('sec')}`;
   $('cutInfo').textContent = !s.webAudio
-    ? 'вырез заработает после клика по странице YTM'
-    : s.cut.mode === 'stereo'
-      ? `голос в центре (корр. ${s.cut.correlation}) — вычитаю центр`
-      : `стерео не помогает (корр. ${s.cut.correlation}) — режу полосу голоса`;
+    ? t('cutNeedsClick')
+    : t(s.cut.mode === 'stereo' ? 'cutStereo' : 'cutBand', s.cut.correlation);
 }
 
 function describeSource(l) {
   if (!l) return '';
   if (l.status === 'synced') {
-    const diff = l.durationDiff ? `, длина отличается на ${l.durationDiff > 0 ? '+' : ''}${l.durationDiff} с` : '';
-    return `Тайминги: ${SOURCES[l.source] || l.source}${diff}`;
+    return t('timings', SOURCES[l.source] || l.source, l.durationDiff);
   }
   if (l.plains && l.plains.length) {
-    return 'Без таймингов: ' + l.plains.map((p) => `${SOURCES[p.source] || p.source}${p.bad ? ' (мат)' : ''}`).join(', ');
+    return t('noTimings', l.plains.map((p) => `${SOURCES[p.source] || p.source}${p.bad ? ` (${t('matTag')})` : ''}`).join(', '));
   }
   const tried = (l.tried || []).map((t) => SOURCES[t.source] || t.source).join(', ');
-  return tried ? `Искал: ${tried}` : '';
+  return tried ? t('searched', tried) : '';
+}
+
+function localize(lang) {
+  I.setLang(lang);
+  I.apply(document);
+  $('preview').textContent = `▶ 4 ${t('sec')}`;
+  if (!current) $('track').textContent = t('notOpen');
 }
 
 async function init() {
   const s = await chrome.storage.sync.get(DEFAULTS);
+  localize(s.lang);
+  $('lang').value = s.lang;
+  $('lang').onchange = async (e) => {
+    await chrome.storage.sync.set({ lang: e.target.value });
+    localize(e.target.value);
+    refresh();
+  };
   $('enabled').checked = s.enabled;
   $('mode').value = s.mode;
   $('padBefore').value = s.padBefore;

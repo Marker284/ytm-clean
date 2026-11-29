@@ -1,11 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Работает на music.youtube.com: следит за треком, получает текст и глушит мат.
 (() => {
   const T = self.YtmCleanTiming;
   const P = self.YtmCleanProfanity;
   const VC = self.YtmCleanVocalCut;
+  const I = self.YtmCleanI18n;
   const log = (...a) => console.log('[ytm-clean]', ...a);
 
   const DEFAULTS = {
+    lang: 'auto',          // язык подсказок: 'auto' | 'ru' | 'en'
     enabled: true,
     mode: 'word',          // 'word' — только слово, 'line' — вся строка
     padBefore: 0.45,
@@ -260,19 +263,22 @@
 
   function badge() {
     const s = state.status;
+    I.setLang(state.settings.lang);
+    const t = I.t;
     const map = {
-      muting: ['muting', String(state.hits.length), `глушу мест: ${state.hits.length}`],
-      clean: ['clean', '✓', 'мата в тексте нет'],
-      'plain-clean': ['clean', '✓', 'текст без таймингов, мата нет'],
-      'plain-mat': ['skipped', '!', 'в тексте мат, но без таймингов — заглушить нельзя'],
-      nolyrics: ['nolyrics', '?', 'текст не найден'],
-      skipped: ['skipped', '»', 'трек пропущен'],
-      error: ['nolyrics', '×', 'ошибка поиска текста'],
-      loading: ['loading', '…', 'ищу текст'],
+      muting: ['muting', String(state.hits.length), t('badgeMuting', state.hits.length)],
+      clean: ['clean', '✓', t('badgeClean')],
+      'plain-clean': ['clean', '✓', t('badgePlainClean')],
+      'plain-mat': ['skipped', '!', t('badgePlainMat')],
+      nolyrics: ['nolyrics', '?', t('badgeNolyrics')],
+      skipped: ['skipped', '»', t('badgeSkipped')],
+      error: ['nolyrics', '×', t('badgeError')],
+      loading: ['loading', '…', t('badgeLoading')],
       idle: ['off', '', ''],
     };
     let [st, text, title] = map[s] || map.idle;
-    if (!state.settings.enabled) [st, text, title] = ['off', 'off', 'выключено'];
+    if (!state.settings.enabled) [st, text, title] = ['off', 'off', t('badgeOff')];
+    title = title ? `${t('name')} — ${title}` : t('name');
     try { chrome.runtime.sendMessage({ type: 'badge', state: st, text, title }); } catch { /* расширение перезагружено */ }
   }
 

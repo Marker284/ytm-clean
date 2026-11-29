@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YTM без мата",
-  "version": "0.3.0",
-  "description": "Глушит мат в YouTube Music по синхронным текстам (LRCLIB, NetEase; Genius, YTM, lyrics.ovh — для проверки).",
+  "name": "__MSG_name__",
+  "version": "0.4.0",
+  "description": "__MSG_description__",
   "permissions": [
     "storage"
   ],
@@ -22,6 +22,7 @@
         "https://music.youtube.com/*"
       ],
       "js": [
+        "lib/i18n.js",
         "lib/profanity.js",
         "lib/timing.js",
         "lib/vocalcut.js",
@@ -32,11 +33,12 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "YTM без мата"
+    "default_title": "__MSG_name__"
   },
   "icons": {
     "16": "icons/16.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
-  }
+  },
+  "default_locale": "en"
 }

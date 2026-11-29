@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "YTM Clean — profanity filter"
+  },
+  "description": {
+    "message": "Removes profanity from songs in YouTube Music: cuts the vocals using synced lyrics while the music keeps playing."
+  }
+}

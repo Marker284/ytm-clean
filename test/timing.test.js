@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const assert = require('node:assert');
 const T = require('../lib/timing.js');
 const lrc = `[00:38.15] Очередной повешенный; от него пахнет

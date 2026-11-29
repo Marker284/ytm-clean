@@ -2,15 +2,15 @@
 
 [Русский](README.md) · **English**
 
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
 A Chrome/Chromium extension that removes swearing from songs right inside [YouTube Music](https://music.youtube.com). Instead of muting everything, it **cuts the vocals** for the duration of the word, so the music keeps playing. It was built for listening to the Russian punk band Grazhdanskaya Oborona at home with kids around, but works with any music: Russian *mat* and English profanity.
 
 <p align="center">
-  <img src="docs/popup-english.png" width="300" alt="Popup: Eminem — Without Me, 7 spots, vocals centred">
+  <img src="docs/popup-en-light.png" width="300" alt="Popup: Eminem — Without Me, 7 spots, vocals centred">
   &nbsp;&nbsp;
-  <img src="docs/popup-grob-dark.png" width="300" alt="Popup, dark theme: Grazhdanskaya Oborona — Lobotomiya, 4 spots">
+  <img src="docs/popup-en-dark.png" width="300" alt="Popup, dark theme: Grazhdanskaya Oborona — Lobotomiya, 4 spots">
 </p>
-
-> The popup UI is in Russian. Main controls: **Вместо мата** — replace profanity with *вырезать голос* (vocal cut) or *тишина* (silence); **Английский мат** — also filter English; **Также грубое** — also filter milder rude words; **Если нет таймингов** — what to do when lyrics have no timings.
 
 ## Features
 
@@ -21,7 +21,8 @@ A Chrome/Chromium extension that removes swearing from songs right inside [YouTu
 - **Milder rude words** have their own toggle too (off by default).
 - **Five lyrics sources.** If no timed lyrics exist but the plain text contains profanity, the track is skipped (configurable).
 - **Toolbar badge:** number of spots, ✓ clean, ? no lyrics, ! profanity without timings, » skipped.
-- **Popup:** masked list of spots (safe for kids to look at) with click-to-seek, per-track lyrics offset, and a "▶ 4 с" button to preview the vocal cut on the current song.
+- **Popup:** masked list of spots (safe for kids to look at) with click-to-seek, per-track lyrics offset, and a "▶ 4 s" button to preview the vocal cut on the current song.
+- **English and Russian UI.** Follows the browser language by default; switch "auto / RU / EN" in the popup header.
 
 ## Install
 
@@ -89,7 +90,6 @@ Found lyrics are cached for 30 days, misses for one day. The ↻ button in the p
 - Without timed lyrics the word can't be cut; the track can only be skipped.
 - The cut is wider than the word, so neighbouring words may disappear with it.
 - On mono recordings the music sounds muffled for those seconds.
-- The popup UI is Russian only.
 
 ## Privacy
 
@@ -105,6 +105,8 @@ lib/profanity.js   profanity matching (ru/en), masking
 lib/timing.js      LRC parsing, cut windows
 lib/vocalcut.js    vocal cut and correlation metering
 lib/sources.js     LRCLIB, NetEase, Genius, lyrics.ovh
+lib/i18n.js        UI strings (ru/en)
+_locales/          extension name and description (ru/en)
 test/              node tests
 ```
 
@@ -113,3 +115,7 @@ Tests:
 ```sh
 node test/words.test.js && node test/timing.test.js
 ```
+
+## License
+
+[GPL-3.0-or-later](LICENSE) © 2026 Marker284. You may use, modify and redistribute it; modified versions must also be released under the GPL with source code.
